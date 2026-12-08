@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="build" content="27"><meta name="theme-color" content="#000000"><meta name="description" content="OXY — Oxygen Worship: пісні, акорди, сетлісти та команда для поклоніння.">
+<meta name="build" content="28"><meta name="theme-color" content="#000000"><meta name="description" content="OXY — Oxygen Worship: пісні, акорди, сетлісти та команда для поклоніння.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow"><title>OXY — Oxygen Worship</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -442,7 +442,7 @@ html.kb .composer{padding-bottom:8px}
 html.kb .composer{padding-bottom:6px!important}
 .composer textarea{min-height:42px;padding:10px 16px;border-radius:21px;background:#1c1c1e}
 .send{width:42px;height:42px}
-html.kb .composer{padding-bottom:6px!important}html.ios.kb .composer{padding-bottom:58px!important}
+html.kb .composer{padding-bottom:6px!important}html.ios.kb .composer{padding-bottom:6px!important}
 </style></head><body>
 <div class="atmos" id="atmos" data-bg="black"><div class="bg-scene" id="bgScene"></div><div class="bg-ov"></div></div>
 <main id="app"><div id="view"></div></main><nav class="nav" id="nav" aria-label="Main"></nav>
@@ -1528,7 +1528,7 @@ Object.assign(CH,{avatarUp:el=>{const f=el.files&&el.files[0];if(!f)return;squar
 })();
 
 /* ===== v2.5: minimal home, compact profile, language menu, team chat, what's new ===== */
-const BUILD=27;const BUILD_DATE='2026-12-07';
+const BUILD=28;const BUILD_DATE='2026-12-07';
 const LANGN={uk:['UA','Українська'],en:['EN','English'],de:['DE','Deutsch']};
 const IC_CHAT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 const IC_SEND='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -1862,8 +1862,11 @@ Object.assign(A,{pushOn:async()=>{if(await Push.enable())render(true)},pushOff:a
 
 /* ---- build 25: stable chat keyboard + autosize ---- */
 function chatFit(){const w=document.getElementById('chatwrap');if(!w)return;const vv=window.visualViewport;if(!vv)return;
- /* stateless: the wrapper always equals the visual viewport (height + offset). Nothing accumulates, so nothing can drift. */
- const h=Math.round(vv.height),t=Math.round(vv.offsetTop);
+ /* stateless: the wrapper always equals the visual viewport (height + offset). Nothing accumulates, so nothing can drift.
+    Exception: right after a tap on the input iOS has not reported the keyboard yet, so we pre-shrink to the last known keyboard height
+    (the input is then already visible and iOS does not scroll the page = no jump). */
+ let h=Math.round(vv.height),t=Math.round(vv.offsetTop);
+ if(window._chatHold&&performance.now()<window._chatHold&&h>window._chatPre+40){h=window._chatPre;t=0}
  if(w._h!==h){w._h=h;w.style.height=h+'px'}
  if(w._t!==t){w._t=t;w.style.transform=t?'translate3d(0,'+t+'px,0)':''}}
 (function(){
@@ -1878,7 +1881,7 @@ function chatFit(){const w=document.getElementById('chatwrap');if(!w)return;cons
  let raf=0,near=true,until=0;const de=document.documentElement;
  if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))de.classList.add('ios');
  const run=()=>{raf=0;if(document.body.dataset.route!=='chat'){de.classList.remove('kb');return}
-  const vv=window.visualViewport;if(vv)de.classList.toggle('kb',window.innerHeight-vv.height>120);
+  const vv=window.visualViewport;if(vv){const k=window.innerHeight-vv.height;de.classList.toggle('kb',k>120);if(k>150&&k<600&&!(window._chatHold&&performance.now()<window._chatHold)){const r=Math.round(k);if(window._kbs!==r){window._kbs=r;try{localStorage.setItem('oxy.v2.kbh',String(r))}catch(e){}}}}
   chatFit();if(window.pageYOffset)window.scrollTo(0,0);
   const f=document.activeElement&&document.activeElement.id==='chatIn';
   if(performance.now()<until||f)raf=requestAnimationFrame(run)};   /* frame-by-frame while the keyboard moves; stateless so it cannot drift */
@@ -1887,6 +1890,10 @@ function chatFit(){const w=document.getElementById('chatwrap');if(!w)return;cons
  document.addEventListener('scroll',e=>{const l=e.target;if(l&&l.id==='chatlist')near=l.scrollHeight-l.scrollTop-l.clientHeight<120},true);
  if(window.visualViewport){visualViewport.addEventListener('resize',()=>{sched(1200);requestAnimationFrame(bottom)});visualViewport.addEventListener('scroll',()=>sched(400))}
  window.addEventListener('scroll',()=>sched(0),{passive:true});['orientationchange','pageshow','hashchange'].forEach(n=>window.addEventListener(n,()=>{sched(600);setTimeout(()=>sched(0),250)}));
+ const KB=()=>{let v=0;try{v=+localStorage.getItem('oxy.v2.kbh')||0}catch(e){}return v>150&&v<600?v:310};
+ const pre=e=>{const t=e.target;if(!t||t.id!=='chatIn'||document.activeElement===t)return;const vv=window.visualViewport;if(!vv||window.innerHeight-vv.height>120)return;
+  window._chatPre=Math.max(200,Math.round(window.innerHeight-KB()));window._chatHold=performance.now()+900;chatFit();sched(1200)};
+ document.addEventListener('touchstart',pre,{capture:true,passive:true});document.addEventListener('pointerdown',pre,true);
  window.addEventListener('focusin',e=>{if(e.target&&e.target.id==='chatIn'){near=true;sched(1500);setTimeout(bottom,150);setTimeout(bottom,450);setTimeout(bottom,900)}},true);
  window.addEventListener('focusout',e=>{if(e.target&&e.target.id==='chatIn')sched(800)},true);
  /* diagnostics: tap the chat title 5 times quickly to show live numbers (send me a screenshot if the chat misbehaves) */
