@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="build" content="28"><meta name="theme-color" content="#000000"><meta name="description" content="OXY — Oxygen Worship: пісні, акорди, сетлісти та команда для поклоніння.">
+<meta name="build" content="29"><meta name="theme-color" content="#000000"><meta name="description" content="OXY — Oxygen Worship: пісні, акорди, сетлісти та команда для поклоніння.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow"><title>OXY — Oxygen Worship</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -449,7 +449,7 @@ html.kb .composer{padding-bottom:6px!important}html.ios.kb .composer{padding-bot
 <script>/* OXY music engine: chord parsing, transposition, ChordPro conversion */
 const SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const FLAT=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
-const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,'E#':5,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11,'B#':0};
+const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,'E#':5,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11,'B#':0,H:11,Hb:10};
 const KEY_MAJ=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const KEY_MIN=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
 const FLAT_KEYS=new Set(['F','Bb','Eb','Ab','Db','Gb','Dm','Gm','Cm','Fm','Bbm','Ebm']);
@@ -457,7 +457,7 @@ const SUF_OK=/^(?:maj|min|dim|aug|sus|add|no|m|M|[0-9]|[#b+\-°ø(),^])*$/;
 const SEP_OK=/^(?:[|:.\-–—%\/\\*()‖]+|[x×]\d+|\(?[x×]\d+\)?|N\.?C\.?)$/i;
 
 function parseChord(tok){
-  const m=/^([A-G][#b]?)([^\/\s]*)(?:\/([A-G][#b]?))?$/.exec(tok);
+  const m=/^([A-GH][#b]?)([^\/\s]*)(?:\/([A-GH][#b]?))?$/.exec(tok);
   if(!m||!SUF_OK.test(m[2])) return null;
   return {root:m[1],suf:m[2],bass:m[3]||null};
 }
@@ -1528,7 +1528,7 @@ Object.assign(CH,{avatarUp:el=>{const f=el.files&&el.files[0];if(!f)return;squar
 })();
 
 /* ===== v2.5: minimal home, compact profile, language menu, team chat, what's new ===== */
-const BUILD=28;const BUILD_DATE='2026-12-07';
+const BUILD=29;const BUILD_DATE='2026-12-07';
 const LANGN={uk:['UA','Українська'],en:['EN','English'],de:['DE','Deutsch']};
 const IC_CHAT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 const IC_SEND='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -1602,7 +1602,7 @@ const Chat={msgs:lsGet('chat',[]),ws:null,ready:false,ref:0,hb:null,retry:0,poll
  save(){lsSet('chat',this.msgs.filter(m=>!m.pending).slice(-100))},
  async load(){if(!navigator.onLine||!Auth.s)return;try{const r=await api('messages?select=*&order=created_at.desc&limit=200');const keep=this.msgs.filter(m=>m.pending);this.msgs=r.reverse().concat(keep);this.save();this.afterChange()}catch(e){}},
  onChat(){return route().name==='chat'},
- afterChange(){if(this.onChat()){this.markRead();const l=$('#chatlist');if(l){if(Chat.q){l.innerHTML=chatListHtml();return}const atEnd=l.scrollTop+l.clientHeight>=l.scrollHeight-90;l.innerHTML=chatListHtml();if(atEnd)chatBottom()}}else{this.calcUnread();const r=$('.chatrow');if(r&&route().name==='home'){const sub=r.querySelector('.sub');if(sub)sub.textContent=this.lastPreview()}}},
+ afterChange(){if(this.onChat()){this.markRead();const l=$('#chatlist');if(l){if(Chat.q){l.innerHTML=chatListHtml();return}const atEnd=document.documentElement.scrollHeight-(window.scrollY+window.innerHeight)<90;l.innerHTML=chatListHtml();if(atEnd)chatBottom()}}else{this.calcUnread();const r=$('.chatrow');if(r&&route().name==='home'){const sub=r.querySelector('.sub');if(sub)sub.textContent=this.lastPreview()}}},
  onChange(d){if(d.type==='INSERT'&&d.record){const m=d.record;const fresh=this.add(m);if(fresh){if(!this.onChat()&&m.user_id!==Store.uid&&!sheetEl)toast((m.author_name||'').split(' ')[0]+': '+String(m.body).slice(0,48));this.afterChange()}}
   else if(d.type==='UPDATE'&&d.record){const x=this.msgs.find(y=>y.id===d.record.id);if(x){Object.assign(x,d.record);this.save();this.afterChange()}}
   else if(d.type==='DELETE'&&d.old_record){const n=this.msgs.length;this.msgs=this.msgs.filter(x=>x.id!==d.old_record.id);if(n!==this.msgs.length){this.save();this.afterChange()}}},
@@ -1632,7 +1632,7 @@ const Chat={msgs:lsGet('chat',[]),ws:null,ready:false,ref:0,hb:null,retry:0,poll
  async react(id,emo){const m=this.msgs.find(x=>x.id===id);if(!m||m.pending)return;const r=m.reactions=m.reactions||{},had=(r[emo]||[]).includes(Store.uid);Object.keys(r).forEach(k=>{r[k]=(r[k]||[]).filter(u=>u!==Store.uid);if(!r[k].length)delete r[k]});if(!had)r[emo]=(r[emo]||[]).concat(Store.uid);this.afterChange();
   try{await api('rpc/toggle_reaction',{method:'POST',body:{p_id:id,p_emoji:emo}})}catch(e){toast(errText(e));this.load()}},
  async del(id){try{await api('messages?id=eq.'+id,{method:'DELETE',prefer:'return=minimal'});this.msgs=this.msgs.filter(x=>x.id!==id);this.save();this.afterChange()}catch(e){toast(errText(e))}}};
-function chatBottom(){setTimeout(()=>{const l=$('#chatlist');if(l)l.scrollTop=l.scrollHeight},20)}
+function chatBottom(){setTimeout(()=>{if(document.body.dataset.route==='chat')window.scrollTo(0,document.documentElement.scrollHeight)},20)}
 const linkify=s=>s.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function chatMatches(){const q=(Chat.q||'').trim().toLowerCase();return q?Chat.msgs.filter(m=>(m.body||'').toLowerCase().includes(q)||(m.author_name||'').toLowerCase().includes(q)):Chat.msgs}
@@ -1652,7 +1652,7 @@ function vChat(){Chat.markRead();Chat.editId=Chat.replyId=null;if(!window._chatK
  return `<div class="chatwrap" id="chatwrap"><div class="bar"><button class="icon-btn" data-act="nav" data-h="#team" aria-label="${t('Back')}">${icon('back')}</button><div class="sp1">${T('Чат команди','Team chat')}</div><button class="icon-btn" data-act="chatSearch" aria-label="${T('Пошук у чаті','Search in chat')}">${icon('search')}</button></div>
  <div class="chatsearch ${Chat.q?'open':''}" id="chatsearch"><div class="search">${icon('search')}<input id="chatQ" class="field" type="search" placeholder="${esc(T('Пошук у чаті','Search in chat'))}" value="${esc(Chat.q||'')}" data-inp="chatQ" autocomplete="off"></div><div class="sub" id="chatCount" style="padding:0 4px 6px"></div></div>
  <div class="chatlist" id="chatlist">${chatListHtml()}</div>
- <div id="chatctx">${ctxBar()}</div><form class="composer" data-form="chat"><textarea id="chatIn" rows="1" maxlength="2000" placeholder="${esc(T('Повідомлення…','Message…'))}" enterkeyhint="send" data-inp="chatIn"></textarea><button class="send" type="submit" aria-label="${T('Надіслати','Send')}">${IC_SEND}</button></form></div>`}
+ <div class="cdock"><div id="chatctx">${ctxBar()}</div><form class="composer" data-form="chat"><textarea id="chatIn" rows="1" maxlength="2000" placeholder="${esc(T('Повідомлення…','Message…'))}" enterkeyhint="send" data-inp="chatIn"></textarea><button class="send" type="submit" aria-label="${T('Надіслати','Send')}">${IC_SEND}</button></form></div></div>`}
 FORMS.chat=async f=>{const ta=f.querySelector('#chatIn'),v=ta.value;if(!v.trim())return;
  if(Chat.editId){const id=Chat.editId;Chat.editId=null;ta.value='';ta.style.height='';ctxRender();const ok=await Chat.edit(id,v);if(!ok){ta.value=v}return}
  const rt=Chat.replyId;Chat.replyId=null;ctxRender();ta.value='';ta.style.height='';const ok=await Chat.send(v,rt);if(!ok&&!ta.value)ta.value=v};
@@ -1860,8 +1860,9 @@ Object.assign(A,{pushOn:async()=>{if(await Push.enable())render(true)},pushOff:a
  document.addEventListener('input',e=>{const el=e.target;if(el.id!=='chatIn')return;el.style.height='auto';const b=el.offsetHeight-el.clientHeight,full=el.scrollHeight+b;el.style.height=Math.min(full,140)+'px';el.style.overflowY=full>140?'auto':'hidden';if(full<=140)el.scrollTop=0;if(el.value==='')el.style.height=''})})();
 
 
+(function(){const st=document.createElement('style');st.textContent='\n/* ---- build 29: native chat layout (document scroll, sticky header + composer, no keyboard JS) ---- */\nbody[data-route=chat]{position:static!important;inset:auto!important;width:auto!important;overflow:visible!important;overscroll-behavior:auto;background:#000}\nbody[data-route=chat] #app{padding:0!important;max-width:none!important}html:has(body[data-route=chat]){overflow:visible!important;height:auto!important;scroll-behavior:auto!important}\n.chatwrap{position:relative!important;left:auto!important;right:auto!important;top:auto!important;height:auto!important;transform:none!important;max-width:820px;margin:0 auto!important;min-height:100dvh;padding:0 16px!important;overflow:visible!important;z-index:auto!important;touch-action:manipulation!important;background:transparent!important}\n.chatwrap .bar{position:sticky;top:0;z-index:6;background:#000;padding-top:calc(var(--sat) + 6px);padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px}\n.chatlist{overflow:visible!important;flex:1 0 auto!important;min-height:0}\n.cdock{position:sticky;bottom:0;z-index:6;background:#000;margin:0 -16px}.composer{position:static!important;background:transparent!important;margin:0!important;padding:6px 10px calc(var(--sab) + 6px)!important}\nhtml.kb .composer{padding-bottom:6px!important}\n';document.head.appendChild(st)})();
 /* ---- build 25: stable chat keyboard + autosize ---- */
-function chatFit(){const w=document.getElementById('chatwrap');if(!w)return;const vv=window.visualViewport;if(!vv)return;
+function chatFit(){return;const w=document.getElementById('chatwrap');if(!w)return;const vv=window.visualViewport;if(!vv)return;
  /* stateless: the wrapper always equals the visual viewport (height + offset). Nothing accumulates, so nothing can drift.
     Exception: right after a tap on the input iOS has not reported the keyboard yet, so we pre-shrink to the last known keyboard height
     (the input is then already visible and iOS does not scroll the page = no jump). */
@@ -1882,16 +1883,15 @@ function chatFit(){const w=document.getElementById('chatwrap');if(!w)return;cons
  if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))de.classList.add('ios');
  const run=()=>{raf=0;if(document.body.dataset.route!=='chat'){de.classList.remove('kb');return}
   const vv=window.visualViewport;if(vv){const k=window.innerHeight-vv.height;de.classList.toggle('kb',k>120);if(k>150&&k<600&&!(window._chatHold&&performance.now()<window._chatHold)){const r=Math.round(k);if(window._kbs!==r){window._kbs=r;try{localStorage.setItem('oxy.v2.kbh',String(r))}catch(e){}}}}
-  chatFit();if(window.pageYOffset)window.scrollTo(0,0);
-  const f=document.activeElement&&document.activeElement.id==='chatIn';
+    const f=document.activeElement&&document.activeElement.id==='chatIn';
   if(performance.now()<until||f)raf=requestAnimationFrame(run)};   /* frame-by-frame while the keyboard moves; stateless so it cannot drift */
  const sched=(ms)=>{until=Math.max(until,performance.now()+(ms||0));if(!raf)raf=requestAnimationFrame(run)};
- const bottom=()=>{const l=document.getElementById('chatlist');if(l&&near)l.scrollTop=l.scrollHeight};
- document.addEventListener('scroll',e=>{const l=e.target;if(l&&l.id==='chatlist')near=l.scrollHeight-l.scrollTop-l.clientHeight<120},true);
+ const bottom=()=>{if(near&&document.body.dataset.route==='chat')window.scrollTo(0,document.documentElement.scrollHeight)};
+ window.addEventListener('scroll',()=>{near=document.documentElement.scrollHeight-(window.scrollY+window.innerHeight)<120},{passive:true});
  if(window.visualViewport){visualViewport.addEventListener('resize',()=>{sched(1200);requestAnimationFrame(bottom)});visualViewport.addEventListener('scroll',()=>sched(400))}
  window.addEventListener('scroll',()=>sched(0),{passive:true});['orientationchange','pageshow','hashchange'].forEach(n=>window.addEventListener(n,()=>{sched(600);setTimeout(()=>sched(0),250)}));
  const KB=()=>{let v=0;try{v=+localStorage.getItem('oxy.v2.kbh')||0}catch(e){}return v>150&&v<600?v:310};
- const pre=e=>{const t=e.target;if(!t||t.id!=='chatIn'||document.activeElement===t)return;const vv=window.visualViewport;if(!vv||window.innerHeight-vv.height>120)return;
+ const pre=e=>{return;const t=e.target;if(!t||t.id!=='chatIn'||document.activeElement===t)return;const vv=window.visualViewport;if(!vv||window.innerHeight-vv.height>120)return;
   window._chatPre=Math.max(200,Math.round(window.innerHeight-KB()));window._chatHold=performance.now()+900;chatFit();sched(1200)};
  document.addEventListener('touchstart',pre,{capture:true,passive:true});document.addEventListener('pointerdown',pre,true);
  window.addEventListener('focusin',e=>{if(e.target&&e.target.id==='chatIn'){near=true;sched(1500);setTimeout(bottom,150);setTimeout(bottom,450);setTimeout(bottom,900)}},true);
