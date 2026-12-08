@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OXY Admin">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>OXY · Звернення</title>
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--bg:#000;--card:#111;--card2:#1a1a1a;--stroke:rgba(255,255,255,.13);--text:#f4f4f4;--muted:#8c8c8c;--new:#ffc861}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#000;color:var(--text);font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;padding:calc(var(--sat) + 14px) 16px calc(var(--sab) + 24px);max-width:760px;margin:0 auto}
+a{color:inherit}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.top h1{font-size:24px;margin:0;flex:1}
+.ib{width:42px;height:42px;border-radius:14px;background:var(--card);border:1px solid var(--stroke);color:var(--text);display:grid;place-items:center;text-decoration:none;font-size:20px;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--stroke);color:var(--text);font:600 14px inherit;cursor:pointer}
+.chip.on{background:#fff;color:#000;border-color:#fff}
+.chip b{font-weight:800;margin-left:4px;opacity:.7}
+select{background:var(--card);color:var(--text);border:1px solid var(--stroke);border-radius:12px;padding:9px 12px;font:600 14px inherit}
+.bar2{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--stroke);border-radius:18px;padding:14px;margin-bottom:10px;color:var(--text);cursor:pointer;font:inherit}
+.item.unread{border-color:rgba(255,200,97,.55);background:#14110a}
+.irow{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--new);color:#000}
+.badge.read{background:#222;color:var(--muted)}
+.cat{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--stroke);color:var(--muted)}
+.who{font-weight:800}.when{color:var(--muted);font-size:13px;margin-left:auto}
+.prev{color:#d6d6d6;font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.ph{color:var(--muted);font-size:13px;margin-top:6px}
+.day{color:var(--muted);font-size:13px;font-weight:700;margin:14px 2px 8px;text-transform:uppercase;letter-spacing:.05em}
+.empty{text-align:center;color:var(--muted);padding:48px 12px}
+.det{background:var(--card);border:1px solid var(--stroke);border-radius:20px;padding:16px}
+.det .txt{white-space:pre-wrap;word-break:break-word;font-size:16px;line-height:1.5;margin:12px 0}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.imgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid var(--stroke);cursor:zoom-in;background:#111}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.toast{position:fixed;left:50%;top:calc(var(--sat) + 12px);transform:translateX(-50%);background:#222;border:1px solid var(--stroke);padding:10px 16px;border-radius:14px;z-index:60;font-weight:600}
+.hint{color:var(--muted);font-size:13px;margin:8px 2px}
+</style></head><body>
+<div id="app"></div>
+<script>
+const CFG={url:'https://uweeanajskbnltyvakkz.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV3ZWVhbmFqc2tibmx0eXZha2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTU2NTAsImV4cCI6MjExMTc3MTY1MH0.uCiMCG4k_eVNIySrxprU2oA5APpAAnvO-PSKJ5loRK4'};
+const SKEY='oxy.v2.session',$=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={bug:'Помилка',suggestion:'Пропозиція',technical:'Проблема з роботою',other:'Інше'};
+let S=null,ME=null,LIST=[],OPEN=null,OPEN_FILES=[],FILTER='all',SORT='new',ws=null,hb=0,poll=0,booted=false;
+const loadS=()=>{try{S=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){S=null}};
+async function refresh(){loadS();if(!S)throw new Error('auth');
+ const r=await fetch(CFG.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.rt})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('auth');
+ S={at:j.access_token,rt:j.refresh_token,exp:Date.now()+Math.max(60,(j.expires_in||3600)-60)*1000,uid:j.user.id};localStorage.setItem(SKEY,JSON.stringify(S))}
+async function token(){loadS();if(!S)throw new Error('auth');if(Date.now()>S.exp)await refresh();return S.at}
+async function api(path,o={}){const tok=await token();
+ const r=await fetch(CFG.url+'/rest/v1/'+path,{method:o.method||'GET',headers:{apikey:CFG.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:o.body===undefined?undefined:JSON.stringify(o.body)});
+ if(!r.ok)throw new Error('http '+r.status);const t=await r.text();return t?JSON.parse(t):null}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+const fmt=d=>new Date(d).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const dayOf=d=>new Date(d).toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+function shell(inner){$('#app').innerHTML=inner}
+function msg(t,btn){shell(`<div class="top"><a class="ib" href="index.html" aria-label="OXY">←</a><h1>Звернення</h1></div><div class="empty">${t}</div>${btn||''}`)}
+
+function sorted(){let a=LIST.filter(f=>FILTER==='all'||(FILTER==='new'?f.status==='new':f.status==='read'));
+ a=a.slice().sort((x,y)=>SORT==='old'?new Date(x.created_at)-new Date(y.created_at):new Date(y.created_at)-new Date(x.created_at));return a}
+function card(f){const n=f.status==='new';return `<button class="item ${n?'unread':''}" data-id="${f.id}"><div class="irow"><span class="badge ${n?'':'read'}">${n?'Нове':'Прочитане'}</span><span class="cat">${esc(CATS[f.category]||f.category)}</span><span class="when">${fmt(f.created_at)}</span></div>
+ <div class="irow"><span class="who">${esc(f.user_name||'Користувач')}</span></div><div class="prev">${esc(f.body)}</div>${f.photos?`<div class="ph">📷 ${f.photos}</div>`:''}</button>`}
+function listView(){const nNew=LIST.filter(f=>f.status==='new').length,a=sorted();let body='';
+ if(!a.length)body='<div class="empty">Звернень немає</div>';
+ else if(SORT==='date'){let last='';a.forEach(f=>{const d=dayOf(f.created_at);if(d!==last){body+=`<div class="day">${esc(d)}</div>`;last=d}body+=card(f)})}
+ else body=a.map(card).join('');
+ shell(`<div class="top"><a class="ib" href="index.html" aria-label="OXY">←</a><h1>Звернення</h1><button class="ib" id="rf" aria-label="Оновити">⟳</button></div>
+ <div class="chips">${[['all','Усі',LIST.length],['new','Нові',nNew],['read','Прочитані',LIST.length-nNew]].map(([k,l,c])=>`<button class="chip ${FILTER===k?'on':''}" data-f="${k}">${l}<b>${c}</b></button>`).join('')}</div>
+ <div class="bar2"><span class="hint" style="margin:0">Сортування</span><select id="so"><option value="new" ${SORT==='new'?'selected':''}>Спочатку нові</option><option value="old" ${SORT==='old'?'selected':''}>Спочатку старі</option><option value="date" ${SORT==='date'?'selected':''}>За датою надсилання</option></select></div>
+ ${body}${'Notification' in window&&Notification.permission!=='granted'?'<div class="hint">Щоб отримувати push про нові звернення, увімкніть сповіщення в OXY → Профіль → Сповіщення.</div>':''}`);
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;listView()});
+ $('#so').onchange=e=>{SORT=e.target.value;listView()};$('#rf').onclick=()=>load(true);
+ document.querySelectorAll('.item').forEach(b=>b.onclick=()=>openF(b.dataset.id))}
+async function openF(id,tries){let f=LIST.find(x=>x.id===id);
+ if(!f){await load();f=LIST.find(x=>x.id===id);if(!f){toast('Звернення не знайдено');OPEN=null;listView();return}}
+ OPEN=id;OPEN_FILES=[];history.replaceState(null,'','#f='+id);
+ shell(`<div class="top"><button class="ib" id="bk" aria-label="Назад">←</button><h1>Звернення</h1></div><div class="det"><div class="irow"><span class="badge ${f.status==='new'?'':'read'}">${f.status==='new'?'Нове':'Прочитане'}</span><span class="cat">${esc(CATS[f.category]||f.category)}</span></div>
+ <div class="irow"><span class="who">${esc(f.user_name||'Користувач')}</span><span class="when">${fmt(f.created_at)}</span></div><div class="hint" style="margin:0">ID: ${esc(f.user_id||'—')}</div>
+ <div class="txt">${esc(f.body)}</div><div id="im">${f.photos?'<div class="hint">Завантаження фото…</div>':''}</div></div>`);
+ $('#bk').onclick=()=>{OPEN=null;history.replaceState(null,'',location.pathname);listView()};
+ if(f.status==='new'){try{await api('rpc/mark_feedback_read',{method:'POST',body:{p_id:id}});f.status='read';f.read_at=new Date().toISOString();const b=document.querySelector('.det .badge');if(b){b.textContent='Прочитане';b.classList.add('read')}}catch(e){}}
+ if(f.photos){try{const fs=await api('feedback_files?feedback_id=eq.'+id+'&select=id,data&order=created_at.asc');OPEN_FILES=fs||[];
+  if(OPEN!==id)return;const im=$('#im');if(im){if(OPEN_FILES.length){im.innerHTML='<div class="imgs">'+OPEN_FILES.map((x,i)=>`<img src="${x.data}" data-i="${i}" alt="">`).join('')+'</div>';im.querySelectorAll('img').forEach(g=>g.onclick=()=>zoom(g.src))}
+   else im.innerHTML='<div class="hint">Фото ще завантажуються…</div>'}
+  if(OPEN_FILES.length<f.photos&&(tries||0)<5)setTimeout(()=>{if(OPEN===id)openFiles(id,(tries||0)+1)},3000)}catch(e){const im=$('#im');if(im)im.innerHTML='<div class="hint">Не вдалося завантажити фото</div>'}}}
+async function openFiles(id,tries){const f=LIST.find(x=>x.id===id);if(!f)return;try{const fs=await api('feedback_files?feedback_id=eq.'+id+'&select=id,data&order=created_at.asc');if(OPEN!==id)return;OPEN_FILES=fs||[];const im=$('#im');if(im&&OPEN_FILES.length){im.innerHTML='<div class="imgs">'+OPEN_FILES.map(x=>`<img src="${x.data}" alt="">`).join('')+'</div>';im.querySelectorAll('img').forEach(g=>g.onclick=()=>zoom(g.src))}
+ if(OPEN_FILES.length<f.photos&&tries<5)setTimeout(()=>{if(OPEN===id)openFiles(id,tries+1)},3000)}catch(e){}}
+function zoom(src){const d=document.createElement('div');d.className='lb';d.innerHTML=`<img src="${src}" alt="">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+async function load(manual){try{const rows=await api('feedback?select=id,user_id,user_name,category,body,status,photos,created_at,read_at&order=created_at.desc&limit=300');
+  const prevNew=new Set(LIST.filter(f=>f.status==='new').map(f=>f.id));LIST=rows||[];
+  if(booted&&!manual&&LIST.some(f=>f.status==='new'&&!prevNew.has(f.id)))toast('Нове звернення!');
+  booted=true;if(!OPEN)listView()}catch(e){if(String(e.message)==='auth')msg('Потрібно увійти в OXY','<a class="chip on" href="index.html">Відкрити OXY</a>');else if(manual)toast('Помилка завантаження')}}
+function live(){try{ws&&ws.close()}catch(e){}clearInterval(hb);
+ token().then(tok=>{const u=CFG.url.replace('https','wss')+'/realtime/v1/websocket?apikey='+CFG.key+'&vsn=1.0.0';ws=new WebSocket(u);
+  ws.onopen=()=>{ws.send(JSON.stringify({topic:'realtime:admin-feedback',event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'feedback'}]},access_token:tok},ref:'1',join_ref:'1'}));
+   hb=setInterval(()=>{try{ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:'hb'}))}catch(e){}},25000)};
+  ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='postgres_changes')load()}catch(x){}};
+  ws.onclose=()=>{clearInterval(hb);setTimeout(()=>{if(document.visibilityState==='visible')live()},5000)}}).catch(()=>{})}
+async function boot(){msg('Завантаження…');loadS();if(!S){msg('Потрібно увійти в OXY','<a class="chip on" href="index.html">Відкрити OXY</a>');return}
+ try{const uid=S.uid;const p=await api('profiles?id=eq.'+uid+'&select=is_admin,display_name');ME=p&&p[0];
+  if(!ME||!ME.is_admin){msg('Доступ лише для адміністратора','<a class="chip on" href="index.html">Повернутися в OXY</a>');return}}
+ catch(e){msg('Потрібно увійти в OXY','<a class="chip on" href="index.html">Відкрити OXY</a>');return}
+ const m=/^#f=([0-9a-f-]{36})$/i.exec(location.hash);await load();if(m)openF(m[1]);live();clearInterval(poll);poll=setInterval(()=>{if(document.visibilityState==='visible')load()},20000)}
+window.addEventListener('hashchange',()=>{const m=/^#f=([0-9a-f-]{36})$/i.exec(location.hash);if(m&&ME)openF(m[1])});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME){load();live()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot();
+</script></body></html>
