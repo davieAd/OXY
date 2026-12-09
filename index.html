@@ -215,7 +215,7 @@ body.focus .nav,body.focus .bar,body.focus .song-hero,body.focus .song-info,body
 .song-info dd{margin:0;overflow-wrap:anywhere}
 .seg2{display:flex;background:var(--field);border-radius:14px;padding:4px;border:1px solid var(--stroke)}
 .seg2 button{flex:1;min-height:40px;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted)}
-.seg2 button.on{background:var(--card2);color:var(--text)}
+.seg2 button.on{background:var(--accent);color:var(--on-accent);box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .swatches{display:flex;gap:12px}
 .sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;outline:1px solid var(--stroke)}
 .sw.on{border-color:var(--text)}
@@ -302,6 +302,7 @@ body.auth::before{display:none}
 .langmenu .li b{width:26px;color:var(--muted);font-size:12px}.langmenu .li.on{background:var(--card2)}.langmenu .li .ic{margin-left:auto;width:18px;height:18px;color:var(--accent)}
 .prow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--stroke)}
 .prow>span{font-weight:600;font-size:14.5px}.prow.col{flex-direction:column;align-items:stretch;gap:9px}
+.lookbtns{display:flex;gap:10px;margin-top:14px}.lookbtns .btn{flex:1;min-height:46px;justify-content:center;margin:0}
 .seg2.mini{padding:3px}.seg2.mini button{padding:6px 14px;min-height:32px;font-size:13.5px}
 .swatches.sm{gap:10px}.swatches.sm .sw{width:28px;height:28px;border-width:2px}
 .bgstrip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}.bgstrip::-webkit-scrollbar{display:none}
@@ -1010,7 +1011,7 @@ function setRow(s,it,i){const song=Store.get('song',it.songId),open=SvcS.open[it
 const AVC=['#4f8cff','#8f7bff','#e5679a','#2fb98c','#e8913a','#d1555a','#3aa7c9'];
 function teamSec(s,k,title,roles,ic){const L=s[k];
  return `<div class="sect" style="margin-top:6px"><h2>${t(title)} <span class="pill-note">${L.length}</span></h2></div>
- ${L.map(p=>`<div class="person"><div class="avatar" style="background:${AVC[hue(p.name)%AVC.length]}">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</div><div class="row-main"><div class="row-title">${esc(p.name)}</div></div>
+ ${L.map(p=>`<div class="person">${(()=>{const t=p.pid&&Store.team.find(x=>x.id===p.pid);return avatar((t&&t.display_name)||p.name,null,t&&t.avatar)})()}<div class="row-main"><div class="row-title">${esc((p.pid&&(Store.team.find(x=>x.id===p.pid)||{}).display_name)||p.name)}</div></div>
  <select class="field" data-chg="pRole" data-k="${k}" data-p="${p.id}">${opts(roles,p.role)}</select><button class="icon-btn sm" data-act="rmPerson" data-k="${k}" data-p="${p.id}" aria-label="${t('Remove')}">${icon('x')}</button></div>`).join('')||`<div class="sub" style="padding:4px 4px 8px">${t('Nobody added yet.')}</div>`}
  <button class="btn block" style="margin-bottom:8px" data-act="pickTeam" data-k="${k}">${icon('plus')}${T('Додати з команди','Add from team')}</button><form class="addrow" data-k="${k}"><input class="field" name="n" placeholder="${esc(T('Або гість: імʼя','Or a guest: name'))}" required><select class="field" name="r" style="flex:0 0 auto;width:auto;min-width:140px">${opts(roles,roles[0])}</select><button class="btn primary sm" style="min-height:48px">${icon('plus')}${t('Add')}</button></form>`}
 function pickSongs(cb,exclude,title){Pick.sel=new Set();Pick.q='';Pick.cb=cb;Pick.exclude=new Set(exclude||[]);
@@ -1395,7 +1396,7 @@ function pickTeamSheet(k){const s=Store.get('service',route().id);TP={k,sel:new 
  const have=new Set(s[k].map(p=>p.pid).filter(Boolean));const isV=k==='vocals';
  const list=sortTeam(Store.team).sort((a,b)=>{const f=p=>isV?(p.instruments||[]).includes('Vocal'):(p.instruments||[]).some(i=>i!=='Vocal');return (f(b)-f(a))});
  openSheet(`<h2>${isV?T('Додати вокалістів','Add vocalists'):T('Додати музикантів','Add musicians')}</h2><div id="tplist">${list.map(p=>{const dis=have.has(p.id)||!p.profile_complete;
-  return `<div class="pick ${dis?'dis':''}" data-act="tpTog" data-id="${p.id}"><span class="box">${icon('check')}</span><div class="row-main"><div class="row-title">${esc(p.display_name)}</div><div class="row-sub">${esc((p.instruments||[]).map(i=>t(i)).join(', ')||T('профіль не завершено','profile incomplete'))}${have.has(p.id)?' · '+t('Already added'):''}</div></div></div>`}).join('')}</div>
+  return `<div class="pick ${dis?'dis':''}" data-act="tpTog" data-id="${p.id}"><span class="box">${icon('check')}</span>${avatar(p.display_name,40,p.avatar)}<div class="row-main"><div class="row-title">${esc(p.display_name)}</div><div class="row-sub">${esc((p.instruments||[]).map(i=>t(i)).join(', ')||T('профіль не завершено','profile incomplete'))}${have.has(p.id)?' · '+t('Already added'):''}</div></div></div>`}).join('')}</div>
  <div class="actions" style="position:sticky;bottom:0"><button class="btn" data-act="closeSheet">${t('Cancel')}</button><button class="btn primary" id="tpdone" data-act="tpDone" disabled>${t('Add')}</button></div>`,'full')}
 
 Object.assign(A,{
@@ -1528,7 +1529,7 @@ Object.assign(CH,{avatarUp:el=>{const f=el.files&&el.files[0];if(!f)return;squar
 })();
 
 /* ===== v2.5: minimal home, compact profile, language menu, team chat, what's new ===== */
-const BUILD=29;const BUILD_DATE='2026-12-07';
+const BUILD=30;const BUILD_DATE='2026-12-09';
 const LANGN={uk:['UA','Українська'],en:['EN','English'],de:['DE','Deutsch']};
 const IC_CHAT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 const IC_SEND='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -1580,7 +1581,7 @@ function vProfile(){const th='dark',cc=pf('chordColor','amber'),me=Store.me;
  <button class="btn primary block" style="margin-top:12px" data-act="nav" data-h="#pedit">${icon('edit')}${T('Редагувати профіль','Edit profile')}</button></div></div>
  <details class="glass set-sec wnbox" id="lkBox" ${window.LKO?'open':''}><summary><span>${T('Вигляд','Appearance')}</span><svg class="ic wnch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><div class="in">
  ${lookSection()}
- ${bgSection()}<button class="btn sm" style="margin-top:12px" data-act="lookReset">${T('Скинути вигляд','Reset look')}</button></div></details>
+ ${bgSection()}<div class="lookbtns">${(pf('bg','black')==='custom'&&BG_IMG)?`<button class="btn sm danger" data-act="bgDel">${icon('trash')}${T('Видалити фото','Delete photo')}</button>`:''}<button class="btn sm" data-act="lookReset">${T('Скинути вигляд','Reset look')}</button></div></div></details>
  <div class="glass set-sec"><div class="hd">${T('Безпека','Security')}</div><div class="in"><div id="bioBox"></div><button class="btn sm danger" style="margin-top:10px" data-act="logout">${T('Вийти','Sign out')}</button></div></div>
  ${pushBox()}${fbBox()}${wnBox()}
  <div class="glass set-sec"><div class="hd">${T('Дані','Data')}</div><div class="in"><div id="syncState" class="sub" style="color:var(--text);font-weight:600">${syncHtml()}</div>
@@ -1595,7 +1596,7 @@ const Chat={msgs:lsGet('chat',[]),ws:null,ready:false,ref:0,hb:null,retry:0,poll
  markRead(){const l=this.msgs[this.msgs.length-1];lsSet(this.rk(),l?Date.parse(l.created_at):Date.now());this.unread=0;this.badge()},
  calcUnread(){const lr=this.lastRead();this.unread=this.msgs.filter(m=>m.user_id!==Store.uid&&Date.parse(m.created_at)>lr).length;this.badge()},
  badge(){const n=this.unread;document.querySelectorAll('.chatbadge').forEach(b=>{b.textContent=n>9?'9+':n;b.hidden=!n})},
- lastPreview(){const m=this.msgs[this.msgs.length-1];return m?((m.user_id===Store.uid?T('Ви','You'):(m.author_name||'')).split(' ')[0]+': '+m.body).slice(0,60):T('Поки без повідомлень','No messages yet')},
+ lastPreview(){const m=this.msgs[this.msgs.length-1];return m?((m.user_id===Store.uid?T('Ви','You'):authName(m)).split(' ')[0]+': '+m.body).slice(0,60):T('Поки без повідомлень','No messages yet')},
  add(m){if(!m||this.msgs.some(x=>x.id===m.id))return false;
   const i=this.msgs.findIndex(x=>x.pending&&x.user_id===m.user_id&&x.body===m.body);if(i>=0)this.msgs.splice(i,1);
   this.msgs.push(m);this.msgs.sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at));if(this.msgs.length>300)this.msgs=this.msgs.slice(-300);this.save();return true},
@@ -1603,7 +1604,7 @@ const Chat={msgs:lsGet('chat',[]),ws:null,ready:false,ref:0,hb:null,retry:0,poll
  async load(){if(!navigator.onLine||!Auth.s)return;try{const r=await api('messages?select=*&order=created_at.desc&limit=200');const keep=this.msgs.filter(m=>m.pending);this.msgs=r.reverse().concat(keep);this.save();this.afterChange()}catch(e){}},
  onChat(){return route().name==='chat'},
  afterChange(){if(this.onChat()){this.markRead();const l=$('#chatlist');if(l){if(Chat.q){l.innerHTML=chatListHtml();return}const atEnd=document.documentElement.scrollHeight-(window.scrollY+window.innerHeight)<90;l.innerHTML=chatListHtml();if(atEnd)chatBottom()}}else{this.calcUnread();const r=$('.chatrow');if(r&&route().name==='home'){const sub=r.querySelector('.sub');if(sub)sub.textContent=this.lastPreview()}}},
- onChange(d){if(d.type==='INSERT'&&d.record){const m=d.record;const fresh=this.add(m);if(fresh){if(!this.onChat()&&m.user_id!==Store.uid&&!sheetEl)toast((m.author_name||'').split(' ')[0]+': '+String(m.body).slice(0,48));this.afterChange()}}
+ onChange(d){if(d.type==='INSERT'&&d.record){const m=d.record;const fresh=this.add(m);if(fresh){if(!this.onChat()&&m.user_id!==Store.uid&&!sheetEl)toast(authName(m).split(' ')[0]+': '+String(m.body).slice(0,48));this.afterChange()}}
   else if(d.type==='UPDATE'&&d.record){const x=this.msgs.find(y=>y.id===d.record.id);if(x){Object.assign(x,d.record);this.save();this.afterChange()}}
   else if(d.type==='DELETE'&&d.old_record){const n=this.msgs.length;this.msgs=this.msgs.filter(x=>x.id!==d.old_record.id);if(n!==this.msgs.length){this.save();this.afterChange()}}},
  start(){if(this.started)return;this.started=true;this.msgs=lsGet('chat',[]);this.calcUnread();this.load();this.connect();
@@ -1635,16 +1636,17 @@ const Chat={msgs:lsGet('chat',[]),ws:null,ready:false,ref:0,hb:null,retry:0,poll
 function chatBottom(){setTimeout(()=>{if(document.body.dataset.route==='chat')window.scrollTo(0,document.documentElement.scrollHeight)},20)}
 const linkify=s=>s.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-function chatMatches(){const q=(Chat.q||'').trim().toLowerCase();return q?Chat.msgs.filter(m=>(m.body||'').toLowerCase().includes(q)||(m.author_name||'').toLowerCase().includes(q)):Chat.msgs}
+const authName=m=>{const p=(Store.team||[]).find(x=>x.id===m.user_id);return (p&&p.display_name)||m.author_name||''};
+function chatMatches(){const q=(Chat.q||'').trim().toLowerCase();return q?Chat.msgs.filter(m=>(m.body||'').toLowerCase().includes(q)||authName(m).toLowerCase().includes(q)):Chat.msgs}
 const REACTS=['👍','❤️','🙏','🔥','😂','😮'];
-function quoteHtml(m){if(!m.reply_to)return '';const o=Chat.msgs.find(x=>x.id===m.reply_to);return `<div class="quote" data-act="chatJump" data-id="${m.reply_to}"><b>${esc(o?(o.author_name||'').split(' ')[0]||'…':'…')}</b><span>${o?esc(String(o.body).slice(0,90)):esc(T('Повідомлення видалено','Message deleted'))}</span></div>`}
+function quoteHtml(m){if(!m.reply_to)return '';const o=Chat.msgs.find(x=>x.id===m.reply_to);return `<div class="quote" data-act="chatJump" data-id="${m.reply_to}"><b>${esc(o?authName(o).split(' ')[0]||'…':'…')}</b><span>${o?esc(String(o.body).slice(0,90)):esc(T('Повідомлення видалено','Message deleted'))}</span></div>`}
 function reactHtml(m){const r=m.reactions||{},k=Object.keys(r).filter(e=>r[e]&&r[e].length);if(!k.length)return '';return `<div class="reacts">${k.map(e=>{const us=r[e],av=us.length<=3?us.map(u=>{const p=Store.team.find(x=>x.id===u)||(u===Store.uid?Store.me:null);return `<span class="rav">${avatar((p&&p.display_name)||'?',20,p&&p.avatar)}</span>`}).join(''):`<i>${us.length}</i>`;return `<button type="button" class="rc ${us.includes(Store.uid)?'on':''}" data-act="chatReact" data-id="${m.id}" data-e="${e}"><b>${e}</b>${av}</button>`}).join('')}</div>`}
 function chatListHtml(){const q=(Chat.q||'').trim(),a=chatMatches();const cnt=$('#chatCount');if(cnt)cnt.textContent=q?(a.length?a.length+' '+T('знайдено','found'):T('Нічого не знайдено.','Nothing found.')):'';if(!a.length&&q)return '';if(!a.length)return `<div class="glass empty">${T('Напишіть перше повідомлення команді.','Write the first message to the team.')}</div>`;
  let h='',prev=null;
  for(const m of a){const d=new Date(m.created_at),day=d.toDateString(),mine=m.user_id===Store.uid,p=Store.team.find(x=>x.id===m.user_id);
   if(!prev||new Date(prev.created_at).toDateString()!==day)h+=`<div class="chatday">${esc(d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}))}</div>`;
   const same=prev&&prev.user_id===m.user_id&&new Date(prev.created_at).toDateString()===day&&(d-new Date(prev.created_at))<300000;
-  const nm=m.author_name||(p&&p.display_name)||T('Адміністратор','Administrator');
+  const nm=authName(m)||T('Адміністратор','Administrator');
   h+=`<div class="msg ${mine?'me':''} ${same?'same':''}" data-id="${m.id}">${mine?'':same?'<span class="avsp"></span>':avatar(nm,32,p&&p.avatar)}<div class="bub">${mine||same?'':`<div class="mn">${esc(nm)}</div>`}${quoteHtml(m)}<div class="mt">${(q?esc(m.body).replace(new RegExp(escRe(esc(q)),'gi'),x=>'<mark>'+x+'</mark>'):linkify(esc(m.body))).replace(/\n/g,'<br>')}</div><div class="mm">${esc(d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}))}${m.pending?' · …':''}${m.edited_at?' · '+T('змінено','edited'):''}</div>${reactHtml(m)}</div></div>`;
   prev=m}
  return h}
@@ -1656,7 +1658,7 @@ function vChat(){Chat.markRead();Chat.editId=Chat.replyId=null;if(!window._chatK
 FORMS.chat=async f=>{const ta=f.querySelector('#chatIn'),v=ta.value;if(!v.trim())return;
  if(Chat.editId){const id=Chat.editId;Chat.editId=null;ta.value='';ta.style.height='';ctxRender();const ok=await Chat.edit(id,v);if(!ok){ta.value=v}return}
  const rt=Chat.replyId;Chat.replyId=null;ctxRender();ta.value='';ta.style.height='';const ok=await Chat.send(v,rt);if(!ok&&!ta.value)ta.value=v};
-function ctxBar(){const id=Chat.editId||Chat.replyId;if(!id)return '';const m=Chat.msgs.find(x=>x.id===id);if(!m)return '';return `<div class="ctxbar"><span class="ctxic">${Chat.editId?'✎':'↩'}</span><div class="ctxt"><b>${Chat.editId?T('Редагування','Editing'):T('Відповісти','Reply to')+' '+esc((m.author_name||'').split(' ')[0])}</b><span>${esc(String(m.body).slice(0,80))}</span></div><button type="button" class="icon-btn" data-act="chatCtxX" aria-label="${T('Скасувати','Cancel')}">✕</button></div>`}
+function ctxBar(){const id=Chat.editId||Chat.replyId;if(!id)return '';const m=Chat.msgs.find(x=>x.id===id);if(!m)return '';return `<div class="ctxbar"><span class="ctxic">${Chat.editId?'✎':'↩'}</span><div class="ctxt"><b>${Chat.editId?T('Редагування','Editing'):T('Відповісти','Reply to')+' '+esc(authName(m).split(' ')[0])}</b><span>${esc(String(m.body).slice(0,80))}</span></div><button type="button" class="icon-btn" data-act="chatCtxX" aria-label="${T('Скасувати','Cancel')}">✕</button></div>`}
 function ctxRender(){const c=$('#chatctx');if(c)c.innerHTML=ctxBar()}
 function chatMenu(id,x,y,rect){closeChatMenu();const m=Chat.msgs.find(z=>z.id===id);if(!m||m.pending)return;const mine=m.user_id===Store.uid,my=m.reactions||{};
  const items=[['reply',`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v3"/></svg>`,T('Відповісти','Reply')]];if(mine)items.push(['edit',`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-6"/><path d="M18.4 2.6a2 2 0 013 3L12 15l-4 1 1-4z"/></svg>`,T('Редагувати','Edit')]);items.push(['copy',`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>`,T('Копіювати','Copy')]);if(can('delete_messages'))items.push(['del',`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>`,T('Видалити','Delete'),1]);
@@ -1688,16 +1690,10 @@ document.addEventListener('keydown',e=>{if(e.target.id==='chatIn'&&e.key==='Ente
 
 /* ---- what's new (once per build) ---- */
 const WN_ITEMS=[
- ['P','Номер телефону: обери код країни й вводь номер як зазвичай (з 0 або без) — вхід більше не плутається','Phone number: pick a country code and type it as usual (with or without 0) – sign-in no longer gets confused'],
- ['W','Сповіщення на телефон про нові повідомлення чату (Профіль → Сповіщення)','Phone notifications for new chat messages (Profile → Notifications)'],
- ['L','Чат: свайп вліво по повідомленню — відповісти; зручніше поле вводу','Chat: swipe a message left to reply; a roomier input'],
- ['L','Новий чорний вигляд з логотипом Oxygen; один фон або власне фото','New black look with the Oxygen logo; one background or your own photo'],
- ['L','Подвійний тап по повідомленню — реакція 👍; утримай реакцію, щоб обрати іншу','Double-tap a message for 👍; hold a reaction to pick another'],
- ['E','Утримуй повідомлення: відповісти, редагувати своє, копіювати','Hold a message: reply, edit your own, copy'],
- ['L','Реакції на повідомлення (👍 ❤️ 🙏 🔥 😂 😮)','Message reactions (👍 ❤️ 🙏 🔥 😂 😮)'],
- ['D','Видалення повідомлень — лише з дозволом у ролях','Deleting messages needs a permission in roles'],
- ['Q','Пошук у чаті за ключовими словами','Chat search by keywords'],
- ['W','«Що нового?» зі стрілочкою та датою оновлення','"What is new?" with a chevron and update date']];
+ ['W','Сповіщення також про нові події та оновлення додатка','Notifications also for new events and app updates'],
+ ['P','Імʼя в чаті завжди актуальне, навіть у старих повідомленнях','Chat names are always current, even in old messages'],
+ ['L','Вибраний пункт у меню та налаштуваннях тепер добре видно','The selected option in menus is now clearly highlighted'],
+ ['L','Фото учасників у списку «Додати з команди»','Member photos in “Add from team”']];
 const WN_ICON={P:'users',E:'edit',L:'check',D:'trash',Q:'search',S:'music',W:'check'};
 const wnDate=()=>new Date(BUILD_DATE+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
 function wnBox(){return `<details class="glass set-sec wnbox"><summary><span>${T('Що нового?','What is new?')}</span><svg class="ic wnch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><div class="in">${WN_ITEMS.map(([k,u,e])=>`<div class="wn-it2"><span class="wn-dot">${icon(WN_ICON[k]||'check')}</span><span>${esc(T(u,e))}</span></div>`).join('')}<div class="wn-foot">${T('Оновлення від','Updated on')} ${esc(wnDate())} · v2.6</div></div></details>`}
@@ -1919,7 +1915,7 @@ function applyBg(){const a=document.getElementById('atmos'),sc=document.getEleme
  sc.innerHTML='';sc.style.backgroundImage=on?'url("'+BG_IMG+'")':'';sc.style.backgroundSize='cover';sc.style.backgroundPosition='center';void sc.offsetWidth}
 function bgSection(){const on=pf('bg','black')==='custom'&&!!BG_IMG,dim=Math.round(pf('bgDim',.62)*100),bl=pf('bgBlur',0);
  return `<div class="prow col"><span>${T('Фон','Background')}</span><div class="bgstrip"><button class="bgd blk ${on?'':'on'}" data-act="bgClear" aria-label="${esc(T('Чорний','Black'))}" aria-pressed="${!on}"><div class="th"></div></button>${BG_IMG?`<button class="bgd ${on?'on':''}" data-act="setBg" data-v="custom" aria-label="${esc(t('My photo'))}"><div class="th cu" style="background:url('${BG_IMG}') center/cover"></div></button>`:''}<label class="bgd up" aria-label="${esc(t('Your photo'))}">${icon('plus')}<input type="file" accept="image/*" hidden data-chg="bgUp"></label></div></div>
- ${on?`<div class="prow col"><label class="lb">${T('Розмиття','Blur')}: <span id="blurV">${bl}%</span></label><input type="range" min="0" max="100" step="1" value="${bl}" data-inp="bgBlur" data-chg="bgBlur" style="width:100%"><label class="lb">${T('Затемнення','Darkness')}: <span id="dimV">${dim}%</span></label><input type="range" min="0" max="92" step="1" value="${dim}" data-inp="bgDim" data-chg="bgDim" style="width:100%"></div>`:''}${BG_IMG?`<button class="btn sm danger" style="margin-top:10px" data-act="bgDel">${icon('trash')}${T('Видалити фото','Delete photo')}</button>`:''}`}
+ ${on?`<div class="prow col"><label class="lb">${T('Розмиття','Blur')}: <span id="blurV">${bl}%</span></label><input type="range" min="0" max="100" step="1" value="${bl}" data-inp="bgBlur" data-chg="bgBlur" style="width:100%"><label class="lb">${T('Затемнення','Darkness')}: <span id="dimV">${dim}%</span></label><input type="range" min="0" max="92" step="1" value="${dim}" data-inp="bgDim" data-chg="bgDim" style="width:100%"></div>`:''}`}
 Object.assign(CH,{bgUp:el=>{const f=el.files&&el.files[0];if(!f)return;downscale(f,u=>{BG_IMG=u;const ok=bgImgSave(u);setPf('bg','custom');applyBg();render(true);applyBg();requestAnimationFrame(applyBg);if(!ok)toast(t('Saved for this session only'))},1600,.8);try{el.value=''}catch(e){}}});
 
 /* ---- build 25: metronome — iOS audio, time signatures, subdivisions ---- */

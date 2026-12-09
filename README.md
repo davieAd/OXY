@@ -36,3 +36,11 @@ Netlify: перетягніть вміст цієї теки (не саму те
 ## Build 29
 - Чат: повернено «рідний» макет без JS-відстеження клавіатури — сторінка скролиться як звичайна, шапка й поле вводу липкі (sticky), iOS сам піднімає поле над клавіатурою. Прибрано стрибки, зменшення висоти при дотику та «політ» вгору.
 - Акорди: рядки з німецьким «H» (напр. `Am F C G/H`) тепер розпізнаються як акорди.
+
+## Build 30
+- Selected option in segmented controls (invite sheet, language, theme) is highlighted with the accent colour.
+- "Delete photo" and "Reset look" sit in one row with equal height.
+- "What's new" shortened to the current build.
+- Chat shows each author's *current* profile name, also in old messages, quotes and search.
+- Service team: photos in "Add from team" and in the added-people list.
+- Push: new services (DB trigger `trg_notify_service` → edge function `oxy-push`) and app updates (Netlify deploy hook → `oxy-push?kind=update&key=…&build=NN`; key = edge secret `UPDATE_HOOK_KEY`).
