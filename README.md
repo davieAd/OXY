@@ -44,3 +44,9 @@ Netlify: перетягніть вміст цієї теки (не саму те
 - Chat shows each author's *current* profile name, also in old messages, quotes and search.
 - Service team: photos in "Add from team" and in the added-people list.
 - Push: new services (DB trigger `trg_notify_service` → edge function `oxy-push`) and app updates (Netlify deploy hook → `oxy-push?kind=update&key=…&build=NN`; key = edge secret `UPDATE_HOOK_KEY`).
+
+## Build 31
+- Chat removed completely (view, nav, home card, team button, keyboard/presence code, push for chat). DB table `messages` is kept (unused); trigger `trg_notify_push` dropped.
+- Home: greeting, calmer spacing.
+- Push (edge function `oxy-push`): new service, new team member (trigger `trg_notify_member` on `profiles`), app update (GitHub Pages `page_build` webhook).
+- Profile photo: crop sheet (drag + zoom) before saving.
