@@ -371,6 +371,12 @@ html,body{background:#000}
 .btn.primary,.send{background:#fff!important;color:#000!important}
 .bgd.blk .th{background:#000}.bgd.blk{border:1px solid var(--stroke)}
 .homelogo+.sect{margin-top:0}
+.tour{position:fixed;inset:0;z-index:9000}.tour-block{position:absolute;inset:0}
+.tour-spot{position:fixed;border-radius:20px;box-shadow:0 0 0 100vmax rgba(3,6,12,.8),0 0 0 2px var(--accent) inset;transition:all .35s cubic-bezier(.4,0,.2,1);pointer-events:none;opacity:0}
+.tour-card{position:fixed;background:#101216;border:1px solid var(--stroke);border-radius:22px;padding:18px 18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.6);transition:top .35s,left .35s}
+.tour-card h3{margin:6px 0 6px;font-size:19px}.tour-card p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.5}
+.tour-dots{display:flex;gap:5px}.tour-dots i{height:4px;flex:1;border-radius:2px;background:var(--stroke)}.tour-dots i.on{background:var(--accent)}
+.tour-btns{display:flex;gap:10px}.tour-btns .btn{flex:1;justify-content:center}.tour-x{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer}
 .fbrow{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;margin:22px 0 8px;cursor:pointer;color:var(--text);text-align:left}.fbrow .fbtx{flex:1;min-width:0}.fbrow .fbtx b{display:block}.fbrow .sub{display:block;font-size:13px;font-weight:500;margin-top:2px}.fbrow>.ic{width:20px;height:20px;color:var(--muted);flex:none}.fbrow .bio-ic .ic{width:22px;height:22px}
 .cropbox{position:relative;width:280px;height:280px;margin:0 auto;border-radius:18px;overflow:hidden;background:#000}.cropbox canvas{display:block;touch-action:none;cursor:grab}.cropring{position:absolute;inset:0;pointer-events:none;border-radius:18px;background:radial-gradient(circle at 50% 50%,transparent 138px,rgba(0,0,0,.55) 139px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 .homelogo{padding-top:14px;padding-bottom:6px}.homelogo .logo{height:96px}.homehi{text-align:center;color:var(--muted);font-size:15px;margin:0 0 26px}.homehi b{color:var(--text);font-weight:700}.homeqa{margin-top:30px}.homeqa+.qa-grid{gap:12px}.qa-grid .qa{min-height:96px;border-radius:22px}
@@ -1216,7 +1222,7 @@ function startApp(){if(!Store.me.profile_complete){if(Store.me.is_admin){api('pr
   window.addEventListener('offline',()=>{Store.setStatus('offline')});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine&&!Store.pending)Store.pull().then(()=>{if(!sheetEl&&!SongS.playing&&!(document.activeElement&&document.activeElement.matches('input,textarea,select')))render(true)}).catch(()=>{})})}
  if(!location.hash||/^#(join|setup)/.test(location.hash))location.hash='#home';
- netState();render();bioAsk();setTimeout(()=>WN.maybe(),900)}
+ netState();render();bioAsk();setTimeout(()=>WN.maybe(),900);setTimeout(()=>Tour.maybe(),1500)}
 
 /* ---- permissions in the UI ---- */
 function applyPerms(root){root=root||document;const hide=sel=>root.querySelectorAll(sel).forEach(e=>{e.style.display='none'});
@@ -1493,7 +1499,7 @@ Object.assign(CH,{avatarUp:el=>{const f=el.files&&el.files[0];if(!f)return;avata
 })();
 
 /* ===== v2.5: minimal home, compact profile, language menu, team chat, what's new ===== */
-const BUILD=33;const BUILD_DATE='2026-12-26';
+const BUILD=34;const BUILD_DATE='2026-12-26';
 const LANGN={uk:['UA','Українська'],en:['EN','English'],de:['DE','Deutsch']};
 const IC_CHAT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 const IC_SEND='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -1546,7 +1552,7 @@ function vProfile(){const th='dark',cc=pf('chordColor','amber'),me=Store.me;
  ${lookSection()}
  ${bgSection()}<div class="lookbtns">${(pf('bg','black')==='custom'&&BG_IMG)?`<button class="btn sm danger" data-act="bgDel">${icon('trash')}${T('Видалити фото','Delete photo')}</button>`:''}<button class="btn sm" data-act="lookReset">${T('Скинути вигляд','Reset look')}</button></div></div></details>
  <div class="glass set-sec"><div class="hd">${T('Безпека','Security')}</div><div class="in"><div id="bioBox"></div><button class="btn sm danger" style="margin-top:10px" data-act="logout">${T('Вийти','Sign out')}</button></div></div>
- ${pushBox()}${wnBox()}
+ ${tourBox()}${pushBox()}${wnBox()}
  <div class="glass set-sec"><div class="hd">${T('Дані','Data')}</div><div class="in"><div id="syncState" class="sub" style="color:var(--text);font-weight:600">${syncHtml()}</div>
  <div class="sub" style="margin:8px 0 12px">${T('Пісні, альбоми та події спільні для всієї команди. Без інтернету можна читати збережену копію.','Songs, collections and services are shared by the whole team. Offline you can read the saved copy.')}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="refresh">${T('Оновити зараз','Refresh now')}</button><button class="btn sm" data-act="checkUpdate">${T('Перевірити оновлення','Check for updates')}</button><button class="btn sm" data-act="exportData">${t('Backup / export')}</button></div></div></div>
@@ -1554,12 +1560,12 @@ function vProfile(){const th='dark',cc=pf('chordColor','amber'),me=Store.me;
 
 /* ---- what's new (once per build) ---- */
 const WN_ITEMS=[
- ['L','Зворотний зв’язок — кнопка на головній: відкривається вікно, де можна написати звернення та додати фото','Feedback is now a button on Home that opens a window for your message and photos'],
- ['L','Адміністратор одразу отримує сповіщення про нове звернення','Admins get a notification for every new message']];
+ ['L','Гайд для нових користувачів: покроково показує, де що знаходиться (Профіль → Гайд по додатку)','A tour for new users that shows where everything is (Profile → App tour)'],
+ ['L','Зворотний зв’язок — кнопка на головній','Feedback is a button on the home screen']];
 const WN_ICON={P:'users',E:'edit',L:'check',D:'trash',Q:'search',S:'music',W:'check'};
 const wnDate=()=>new Date(BUILD_DATE+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
 function wnBox(){return `<details class="glass set-sec wnbox"><summary><span>${T('Що нового?','What is new?')}</span><svg class="ic wnch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><div class="in">${WN_ITEMS.map(([k,u,e])=>`<div class="wn-it2"><span class="wn-dot">${icon(WN_ICON[k]||'check')}</span><span>${esc(T(u,e))}</span></div>`).join('')}<div class="wn-foot">${T('Оновлення від','Updated on')} ${esc(wnDate())} · v2.6</div></div></details>`}
-const WN={maybe(){try{const seen=+(localStorage.getItem('oxy.v2.seenbuild')||0);if(seen>=BUILD||sheetEl||document.body.classList.contains('auth'))return;this.show()}catch(e){}},
+const WN={maybe(){try{const seen=+(localStorage.getItem('oxy.v2.seenbuild')||0);if(seen>=BUILD||sheetEl||document.body.classList.contains('auth'))return;if(window.Tour&&Tour.pending()){localStorage.setItem('oxy.v2.seenbuild',String(BUILD));return}this.show()}catch(e){}},
  show(){if($('.wn-wrap'))return;try{localStorage.setItem('oxy.v2.seenbuild',String(BUILD))}catch(e){}const w=document.createElement('div');w.className='wn-wrap';
   w.innerHTML=`<div class="wn-bg" data-act="wnClose"></div><div class="wn" role="dialog" aria-modal="true"><button class="icon-btn sm wn-x" data-act="wnClose" aria-label="${t('Close')||'Close'}">${icon('x')}</button><div class="wn-hero"><div class="wn-logo">${IC_SEND}</div></div><h2>${T('Додаток оновлено!','App updated!')}</h2><div class="sub" style="text-align:center">${T('Ось що нового у цій версії:','Here is what is new in this version:')}</div>
   <div class="wn-list">${WN_ITEMS.map(([k,u,e],i)=>`<div class="wn-it" style="--i:${i}"><span class="wn-dot">${icon(WN_ICON[k]||'check')}</span><span>${esc(T(u,e))}</span></div>`).join('')}</div>
@@ -1838,4 +1844,36 @@ document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.da
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='lkBox')window.LKO=e.target.open},true);
 
 Object.assign(A,{bgDel:()=>{BG_IMG='';try{localStorage.removeItem(LSP+'bgimg')}catch(e){}setPf('bg','black');applyBg();render(true);toast(T('Фото видалено','Photo deleted'))}});
+
+/* ---- build 34: onboarding tour (spotlight guide) ---- */
+const Tour={i:0,el:null,steps(){return [
+ {h:'#home',title:T('Ласкаво просимо в OXY!','Welcome to OXY!'),text:T('Коротка екскурсія на хвилину: покажемо, що де лежить і як цим користуватись.','A one-minute tour: where things are and how they work.')},
+ {h:'#home',sel:'.next,#view .card.empty',title:T('Найближче служіння','Next service'),text:T('Тут ваше найближче служіння: дата, час і пісні сетліста з тональностями. Натисніть на картку — відкриється повний сетліст.','Your next service: date, time and the setlist with keys. Tap the card for the full setlist.')},
+ {h:'#home',sel:'.qa-grid',title:T('Швидкі дії','Quick actions'),text:T('Додайте пісню, подію чи альбом одним дотиком.','Add a song, an event or a collection in one tap.')},
+ {h:'#home',sel:'.fbrow',title:T('Зворотний зв’язок','Feedback'),text:T('Знайшли помилку або маєте ідею? Напишіть нам тут і за потреби додайте фото. Нам дуже важливо це чути!','Found a bug or have an idea? Write to us here and add a photo if needed. We really want to hear it!')},
+ {h:'#songs',sel:'#nav a[data-tab=songs]',title:T('Пісні','Songs'),text:T('Уся бібліотека. Шукайте за назвою чи виконавцем, відкрийте пісню — побачите текст з акордами. Там можна змінити тональність, розмір тексту, увімкнути метроном і відкрити пісню в YouTube, Spotify чи Apple Music.','The whole library. Search by title or artist and open a song for lyrics with chords. There you can transpose, resize the text, use the metronome and open the song in YouTube, Spotify or Apple Music.')},
+ {h:'#services',sel:'#nav a[data-tab=services]',title:T('Служіння','Services'),text:T('Список подій. Створіть подію, додайте пісні в сетліст і призначте вокалістів та музикантів. Уся команда отримає сповіщення про нову подію.','The list of events. Create an event, add songs to the setlist and assign vocalists and musicians. The whole team gets a notification about a new event.')},
+ {h:'#collections',sel:'#nav a[data-tab=collections]',title:T('Альбоми','Collections'),text:T('Збирайте пісні у власні добірки: «Різдво», «Повільне поклоніння» тощо.','Group songs into your own folders, like “Christmas” or “Slow worship”.')},
+ {h:'#team',sel:'#nav a[data-tab=team]',title:T('Команда','Team'),text:T('Усі учасники з ролями та контактами. Лідер запрошує нових людей через QR-код або посилання.','All members with roles and contacts. Leaders invite new people by QR code or link.')},
+ {h:'#profile',sel:'#nav a[data-tab=profile]',title:T('Профіль','Profile'),text:T('Ваші дані та фото, мова, вигляд (колір акордів, розмір тексту, фон), вхід за Face ID і сповіщення. Тут можна знову запустити цей гайд.','Your details and photo, language, appearance (chord colour, text size, background), Face ID and notifications. You can replay this tour here.')},
+ {h:'#home',title:T('Готово!','All set!'),text:T('Користуйтесь на здоров’я. Якщо щось незрозуміло чи не працює — кнопка «Зворотний зв’язок» на головній.','Enjoy! If something is unclear or broken, use the “Feedback” button on the home screen.'),last:true}]},
+ key(){return 'oxy.v2.tour.'+(Store.uid||'')},
+ pending(){try{const me=Store.me;if(!me||!Store.uid||localStorage.getItem(this.key()))return false;const age=Date.now()-new Date(me.created_at||0).getTime();return age<14*864e5}catch(e){return false}},
+ maybe(){if(this.pending()&&!sheetEl&&!this.el&&!document.body.classList.contains('auth'))this.start()},
+ start(){this.i=0;this.build();this.go(0)},
+ build(){if(this.el)return;const w=document.createElement('div');w.className='tour';w.innerHTML='<div class="tour-block"></div><div class="tour-spot"></div><div class="tour-card" role="dialog" aria-modal="true"></div>';document.body.appendChild(w);this.el=w;document.body.classList.add('noscroll');window.addEventListener('resize',Tour.pos)},
+ async go(n){const st=this.steps();if(n<0)n=0;if(n>=st.length){this.end();return}this.i=n;const s=st[n];
+  if(s.h&&location.hash!==s.h){location.hash=s.h;await new Promise(r=>setTimeout(r,450))}
+  let t=null;if(s.sel){t=document.querySelector(s.sel);if(t&&!t.closest('#nav')){try{t.scrollIntoView({block:'center'})}catch(e){}await new Promise(r=>setTimeout(r,320))}}
+  this.t=t;const c=this.el.querySelector('.tour-card'),tot=st.length;
+  c.innerHTML=`<div class="tour-dots">${st.map((_,k)=>`<i class="${k===n?'on':''}"></i>`).join('')}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><div class="tour-btns">${n===0?`<button class="btn" data-act="tourSkip">${T('Пропустити','Skip')}</button>`:`<button class="btn" data-act="tourBack">${T('Назад','Back')}</button>`}<button class="btn primary" data-act="${s.last?'tourSkip':'tourNext'}">${s.last?T('Почати','Start'):n===0?T('Розпочати','Begin'):T('Далі','Next')}</button></div>${n>0&&!s.last?`<button class="tour-x" data-act="tourSkip">${T('Пропустити гайд','Skip the tour')}</button>`:''}`;
+  this.pos()},
+ pos(){const T0=Tour;if(!T0.el)return;const sp=T0.el.querySelector('.tour-spot'),c=T0.el.querySelector('.tour-card'),vw=window.innerWidth,vh=window.innerHeight;
+  const cw=Math.min(380,vw-28);c.style.width=cw+'px';
+  if(T0.t&&document.contains(T0.t)){const r=T0.t.getBoundingClientRect(),p=8;sp.style.cssText=`opacity:1;left:${r.left-p}px;top:${r.top-p}px;width:${r.width+2*p}px;height:${r.height+2*p}px`;
+   const ch=c.offsetHeight,below=r.bottom+p+14+ch<=vh-8;c.style.top=(below?r.bottom+p+14:Math.max(8,r.top-p-14-ch))+'px';c.style.left=Math.max(14,Math.min(vw-cw-14,r.left+r.width/2-cw/2))+'px';c.style.transform='none'}
+  else{sp.style.cssText='opacity:0;left:50%;top:50%;width:0;height:0';c.style.top='50%';c.style.left='50%';c.style.transform='translate(-50%,-50%)';c.style.left=(vw/2)+'px'}},
+ end(){try{localStorage.setItem(this.key(),'1')}catch(e){}window.removeEventListener('resize',Tour.pos);if(this.el){this.el.remove();this.el=null}document.body.classList.remove('noscroll');if(location.hash!=='#home')location.hash='#home'}};
+Object.assign(A,{tourNext:()=>Tour.go(Tour.i+1),tourBack:()=>Tour.go(Tour.i-1),tourSkip:()=>Tour.end(),tourStart:()=>{Tour.start()}});
+function tourBox(){return `<button type="button" class="glass fbrow" data-act="tourStart"><span class="bio-ic">${icon('music')}</span><span class="fbtx"><b>${T('Гайд по додатку','App tour')}</b><span class="sub">${T('Коротка екскурсія: що де знаходиться','A short tour of where everything is')}</span></span>${IC_RIGHT}</button>`}
 </script></body></html>
