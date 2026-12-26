@@ -377,6 +377,7 @@ html,body{background:#000}
 .tour-card h3{margin:6px 0 6px;font-size:19px}.tour-card p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.5}
 .tour-dots{display:flex;gap:5px}.tour-dots i{height:4px;flex:1;border-radius:2px;background:var(--stroke)}.tour-dots i.on{background:var(--accent)}
 .tour-btns{display:flex;gap:10px}.tour-btns .btn{flex:1;justify-content:center}.tour-x{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer}
+.fbhot{background:linear-gradient(135deg,#ff3b30,#c2121f)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;box-shadow:0 8px 26px rgba(255,59,48,.45),inset 0 1px 0 rgba(255,255,255,.35);padding:18px 18px;animation:fbpulse 2.4s ease-in-out infinite}.fbhot .fbtx b{font-size:19px;font-weight:900;letter-spacing:.2px;text-transform:uppercase}.fbhot .sub{color:rgba(255,255,255,.92)!important;font-weight:600!important}.fbhot>.ic,.fbhot .bio-ic .ic{color:#fff!important}.fbhot .bio-ic{background:rgba(255,255,255,.2)!important}@keyframes fbpulse{0%,100%{box-shadow:0 8px 26px rgba(255,59,48,.45),inset 0 1px 0 rgba(255,255,255,.35)}50%{box-shadow:0 8px 38px rgba(255,59,48,.8),inset 0 1px 0 rgba(255,255,255,.35)}}@media(prefers-reduced-motion:reduce){.fbhot{animation:none}}
 .fbrow{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;margin:22px 0 8px;cursor:pointer;color:var(--text);text-align:left}.fbrow .fbtx{flex:1;min-width:0}.fbrow .fbtx b{display:block}.fbrow .sub{display:block;font-size:13px;font-weight:500;margin-top:2px}.fbrow>.ic{width:20px;height:20px;color:var(--muted);flex:none}.fbrow .bio-ic .ic{width:22px;height:22px}
 .cropbox{position:relative;width:280px;height:280px;margin:0 auto;border-radius:18px;overflow:hidden;background:#000}.cropbox canvas{display:block;touch-action:none;cursor:grab}.cropring{position:absolute;inset:0;pointer-events:none;border-radius:18px;background:radial-gradient(circle at 50% 50%,transparent 138px,rgba(0,0,0,.55) 139px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 .homelogo{padding-top:14px;padding-bottom:6px}.homelogo .logo{height:96px}.homehi{text-align:center;color:var(--muted);font-size:15px;margin:0 0 26px}.homehi b{color:var(--text);font-weight:700}.homeqa{margin-top:30px}.homeqa+.qa-grid{gap:12px}.qa-grid .qa{min-height:96px;border-radius:22px}
@@ -1499,7 +1500,7 @@ Object.assign(CH,{avatarUp:el=>{const f=el.files&&el.files[0];if(!f)return;avata
 })();
 
 /* ===== v2.5: minimal home, compact profile, language menu, team chat, what's new ===== */
-const BUILD=34;const BUILD_DATE='2026-12-26';
+const BUILD=35;const BUILD_DATE='2026-12-26';
 const LANGN={uk:['UA','Українська'],en:['EN','English'],de:['DE','Deutsch']};
 const IC_CHAT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 const IC_SEND='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -1819,7 +1820,7 @@ Object.assign(CH,{lookPick:el=>{const l=lookGet();l[el.dataset.k]=el.value;lookS
 /* ---- build 25: Feedback (user side) ---- */
 var FB={cat:'bug',text:'',files:[],busy:false,done:false,open:false};
 var FB_CATS=[['bug',['Помилка','Bug']],['suggestion',['Пропозиція','Suggestion']],['technical',['Проблема з роботою','Technical issue']],['other',['Інше','Other']]];
-function fbBox(){return `<button type="button" class="glass fbrow" data-act="fbOpen"><span class="bio-ic">${IC_CHAT}</span><span class="fbtx"><b>${T('Зворотний зв’язок','Feedback')}</b><span class="sub">${T('Помилка, пропозиція чи питання — напишіть нам','A bug, an idea or a question — write to us')}</span></span>${IC_RIGHT}</button>`}
+function fbBox(){return `<button type="button" class="glass fbrow fbhot" data-act="fbOpen"><span class="bio-ic">${IC_CHAT}</span><span class="fbtx"><b>${T('Зворотний зв’язок','Feedback')}</b><span class="sub">${T('Помилка, пропозиція чи питання — напишіть нам','A bug, an idea or a question — write to us')}</span></span>${IC_RIGHT}</button>`}
 function fbInner(){const adm=Store.me&&Store.me.is_admin;
  const head=`<h2>${T('Зворотний зв’язок','Feedback')}</h2>`;
  if(FB.done)return head+`<div class="sub" style="color:var(--text);font-weight:600;margin:6px 0 14px">✓ ${T('Дякуємо! Ваше звернення надіслано.','Thank you! Your message was sent.')}</div><div class="actions"><button class="btn" data-act="fbNew">${T('Написати ще','Write another')}</button><button class="btn primary" data-act="closeSheet">${T('Готово','Done')}</button></div>${adm?`<a class="btn block" style="margin-top:10px" href="admin.html">${T('Звернення (адмін)','Inbox (admin)')}</a>`:''}`;
