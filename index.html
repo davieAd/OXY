@@ -371,7 +371,7 @@ html,body{background:#000}
 .btn.primary,.send{background:#fff!important;color:#000!important}
 .bgd.blk .th{background:#000}.bgd.blk{border:1px solid var(--stroke)}
 .homelogo+.sect{margin-top:0}
-.fbrow{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;margin:14px 0;cursor:pointer;color:var(--text);text-align:left}.fbrow .fbtx{flex:1;min-width:0}.fbrow .fbtx b{display:block}.fbrow .sub{display:block;font-size:13px;font-weight:500;margin-top:2px}.fbrow>.ic{width:20px;height:20px;color:var(--muted);flex:none}.fbrow .bio-ic .ic{width:22px;height:22px}
+.fbrow{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;margin:22px 0 8px;cursor:pointer;color:var(--text);text-align:left}.fbrow .fbtx{flex:1;min-width:0}.fbrow .fbtx b{display:block}.fbrow .sub{display:block;font-size:13px;font-weight:500;margin-top:2px}.fbrow>.ic{width:20px;height:20px;color:var(--muted);flex:none}.fbrow .bio-ic .ic{width:22px;height:22px}
 .cropbox{position:relative;width:280px;height:280px;margin:0 auto;border-radius:18px;overflow:hidden;background:#000}.cropbox canvas{display:block;touch-action:none;cursor:grab}.cropring{position:absolute;inset:0;pointer-events:none;border-radius:18px;background:radial-gradient(circle at 50% 50%,transparent 138px,rgba(0,0,0,.55) 139px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 .homelogo{padding-top:14px;padding-bottom:6px}.homelogo .logo{height:96px}.homehi{text-align:center;color:var(--muted);font-size:15px;margin:0 0 26px}.homehi b{color:var(--text);font-weight:700}.homeqa{margin-top:30px}.homeqa+.qa-grid{gap:12px}.qa-grid .qa{min-height:96px;border-radius:22px}
 /* chat: solid, no moving layers */
@@ -1493,7 +1493,7 @@ Object.assign(CH,{avatarUp:el=>{const f=el.files&&el.files[0];if(!f)return;avata
 })();
 
 /* ===== v2.5: minimal home, compact profile, language menu, team chat, what's new ===== */
-const BUILD=32;const BUILD_DATE='2026-12-26';
+const BUILD=33;const BUILD_DATE='2026-12-26';
 const LANGN={uk:['UA','Українська'],en:['EN','English'],de:['DE','Deutsch']};
 const IC_CHAT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 const IC_SEND='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -1510,7 +1510,7 @@ function vHome(){
  const h0=new Date().getHours(),gr=h0<5?'Good night':h0<12?'Good morning':h0<18?'Good afternoon':'Good evening',fn=String((Store.me&&Store.me.display_name)||'').trim().split(' ')[0];
  return `<div class="homelogo">${LOGO}</div><div class="homehi">${esc(t(gr))}${fn?', <b>'+esc(fn)+'</b>':''}</div><div class="sect"><h2>${t('Upcoming service')}</h2><a class="link" href="#services">${t('All')}</a></div>${nx}
  <div class="sect homeqa"><h2>${t('Quick actions')}</h2></div>
- <div class="grid3 qa-grid"><button class="glass qa" data-act="newSong">${icon('music')}${t('Add Song')}</button><button class="glass qa" data-act="newSvc">${icon('cal')}${t('Create Service')}</button><button class="glass qa" data-act="newCol">${icon('folder')}${t('Create Collection')}</button></div>`}
+ <div class="grid3 qa-grid"><button class="glass qa" data-act="newSong">${icon('music')}${t('Add Song')}</button><button class="glass qa" data-act="newSvc">${icon('cal')}${t('Create Service')}</button><button class="glass qa" data-act="newCol">${icon('folder')}${t('Create Collection')}</button></div>${fbBox()}`}
 
 /* ---- team: chat button next to + ---- */
 function vTeam(){const n=Store.team.length;
@@ -1546,7 +1546,7 @@ function vProfile(){const th='dark',cc=pf('chordColor','amber'),me=Store.me;
  ${lookSection()}
  ${bgSection()}<div class="lookbtns">${(pf('bg','black')==='custom'&&BG_IMG)?`<button class="btn sm danger" data-act="bgDel">${icon('trash')}${T('Видалити фото','Delete photo')}</button>`:''}<button class="btn sm" data-act="lookReset">${T('Скинути вигляд','Reset look')}</button></div></div></details>
  <div class="glass set-sec"><div class="hd">${T('Безпека','Security')}</div><div class="in"><div id="bioBox"></div><button class="btn sm danger" style="margin-top:10px" data-act="logout">${T('Вийти','Sign out')}</button></div></div>
- ${pushBox()}${fbBox()}${wnBox()}
+ ${pushBox()}${wnBox()}
  <div class="glass set-sec"><div class="hd">${T('Дані','Data')}</div><div class="in"><div id="syncState" class="sub" style="color:var(--text);font-weight:600">${syncHtml()}</div>
  <div class="sub" style="margin:8px 0 12px">${T('Пісні, альбоми та події спільні для всієї команди. Без інтернету можна читати збережену копію.','Songs, collections and services are shared by the whole team. Offline you can read the saved copy.')}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="refresh">${T('Оновити зараз','Refresh now')}</button><button class="btn sm" data-act="checkUpdate">${T('Перевірити оновлення','Check for updates')}</button><button class="btn sm" data-act="exportData">${t('Backup / export')}</button></div></div></div>
@@ -1554,7 +1554,7 @@ function vProfile(){const th='dark',cc=pf('chordColor','amber'),me=Store.me;
 
 /* ---- what's new (once per build) ---- */
 const WN_ITEMS=[
- ['L','Зворотний зв’язок — окрема кнопка в профілі: відкривається вікно, де можна написати звернення та додати фото','Feedback is now a button in Profile that opens a window for your message and photos'],
+ ['L','Зворотний зв’язок — кнопка на головній: відкривається вікно, де можна написати звернення та додати фото','Feedback is now a button on Home that opens a window for your message and photos'],
  ['L','Адміністратор одразу отримує сповіщення про нове звернення','Admins get a notification for every new message']];
 const WN_ICON={P:'users',E:'edit',L:'check',D:'trash',Q:'search',S:'music',W:'check'};
 const wnDate=()=>new Date(BUILD_DATE+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
